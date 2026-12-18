@@ -44,6 +44,7 @@
         <module>z-boot-observer-starter</module>
         <module>z-boot-meta-starter</module>
         <module>z-boot-msg-starter</module>
+        <module>z-boot-guard-starter</module>
 
         <!-- 集成型 starter: 包装 z-opc 自身 client SDK (z-config / z-ctc / z-ext /
              z-lc / z-mist / z-rpc-client / z-webide)。业务模块可单独引入。
