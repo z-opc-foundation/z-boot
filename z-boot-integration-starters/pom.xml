@@ -36,6 +36,13 @@
         <module>z-boot-rpc-starter</module>
         <module>z-boot-oss-starter</module>
         <module>z-boot-schedule-starter</module>
+        <module>z-boot-search-starter</module>
+        <module>z-boot-mist-starter</module>
+        <module>z-boot-dms-starter</module>
+        <module>z-boot-etl-starter</module>
+        <module>z-boot-wf-starter</module>
+        <module>z-boot-observer-starter</module>
+        <module>z-boot-meta-starter</module>
         <module>z-boot-msg-starter</module>
 
         <!-- 集成型 starter: 包装 z-opc 自身 client SDK (z-config / z-ctc / z-ext /

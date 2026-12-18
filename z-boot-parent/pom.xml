@@ -210,8 +210,6 @@
 <java-sdk.version>4.2.2</java-sdk.version>
 <minio.version>8.6.0</minio.version>
 <aws-java-sdk-s3.version>1.12.261</aws-java-sdk-s3.version>
-<elasticsearch-rest-high-level-client.version>8.19.8</elasticsearch-rest-high-level-client.version>
-<spring-data-elasticsearch.version>4.0.5.RELEASE</spring-data-elasticsearch.version>
 <HdrHistogram.version>2.1.12</HdrHistogram.version>
 <javassist.version>3.30.2-GA</javassist.version>
 <jetcache.version>2.7.7</jetcache.version>
@@ -313,6 +311,8 @@
         <z-rpc.version>1.0.4</z-rpc.version>
         <!-- z-schedule 1.0.7（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-schedule.version>1.0.7</z-schedule.version>
+        <!-- z-search 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-search.version>1.0.0</z-search.version>
         <!-- z-script 1.0.3（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-script.version>1.0.3</z-script.version>
         <!-- z-skill 0.2.5（接入面 pin，值与gen脚本 FAMILIES 同源） -->
@@ -321,6 +321,16 @@
         <z-util.version>1.2.12</z-util.version>
         <!-- z-vector 1.0.5（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-vector.version>1.0.5</z-vector.version>
+        <!-- z-dms 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-dms.version>1.0.0</z-dms.version>
+        <!-- z-etl 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-etl.version>1.0.0</z-etl.version>
+        <!-- z-meta 1.0.2（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-meta.version>1.0.2</z-meta.version>
+        <!-- z-observer 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-observer.version>1.0.0</z-observer.version>
+        <!-- z-wf 2.0.1（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-wf.version>2.0.1</z-wf.version>
         <z-boot.version>1.2.2</z-boot.version>
     </properties>
 
@@ -978,37 +988,6 @@
     </dependency>
 
     <dependency>
-        <groupId>org.elasticsearch.client</groupId>
-        <artifactId>elasticsearch-rest-high-level-client</artifactId>
-        <version>8.19.8</version>
-    </dependency>
-    <dependency>
-        <groupId>org.elasticsearch</groupId>
-        <artifactId>elasticsearch</artifactId>
-        <version>8.19.8</version>
-    </dependency>
-    <dependency>
-        <groupId>org.elasticsearch.client</groupId>
-        <artifactId>elasticsearch-rest-client</artifactId>
-        <version>8.19.8</version>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.data</groupId>
-        <artifactId>spring-data-elasticsearch</artifactId>
-        <version>4.0.5.RELEASE</version>
-        <exclusions>
-            <exclusion>
-                <artifactId>transport</artifactId>
-                <groupId>org.elasticsearch.client</groupId>
-            </exclusion>
-            <exclusion>
-                <artifactId>transport-netty4-client</artifactId>
-                <groupId>org.elasticsearch.plugin</groupId>
-            </exclusion>
-        </exclusions>
-    </dependency>
-
-    <dependency>
         <groupId>org.hdrhistogram</groupId>
         <artifactId>HdrHistogram</artifactId>
         <version>2.1.12</version>
@@ -1439,6 +1418,33 @@
                 <artifactId>z-ctc-web</artifactId>
                 <version>${z-ctc.version}</version>
             </dependency>
+            <!-- z-dms -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-dms-core</artifactId>
+                <version>${z-dms.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-dms-spring-boot-starter</artifactId>
+                <version>${z-dms.version}</version>
+            </dependency>
+            <!-- z-etl -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-etl-core</artifactId>
+                <version>${z-etl.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-etl-web</artifactId>
+                <version>${z-etl.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-etl-spring-boot-starter</artifactId>
+                <version>${z-etl.version}</version>
+            </dependency>
             <!-- z-graph -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
@@ -1519,6 +1525,22 @@
                 <artifactId>z-mcp-starter</artifactId>
                 <version>${z-mcp.version}</version>
             </dependency>
+            <!-- z-meta -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-meta-api</artifactId>
+                <version>${z-meta.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-meta-openapi</artifactId>
+                <version>${z-meta.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-meta-starter</artifactId>
+                <version>${z-meta.version}</version>
+            </dependency>
             <!-- z-mist -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
@@ -1562,6 +1584,17 @@
                 <artifactId>z-msg-web</artifactId>
                 <version>${z-msg.version}</version>
             </dependency>
+            <!-- z-observer -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-observer-core</artifactId>
+                <version>${z-observer.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-observer-starter</artifactId>
+                <version>${z-observer.version}</version>
+            </dependency>
             <!-- z-oss -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
@@ -1600,6 +1633,22 @@
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-schedule-spring-boot-starter</artifactId>
                 <version>${z-schedule.version}</version>
+            </dependency>
+            <!-- z-search -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-search-core</artifactId>
+                <version>${z-search.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-search-spring-boot-starter</artifactId>
+                <version>${z-search.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-search-web</artifactId>
+                <version>${z-search.version}</version>
             </dependency>
             <!-- z-script -->
             <dependency>
@@ -1724,6 +1773,17 @@
                 <artifactId>z-util-http-server</artifactId>
                 <version>${z-util.version}</version>
             </dependency>
+            <!-- z-wf -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-wf-starter</artifactId>
+                <version>${z-wf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-wf-web</artifactId>
+                <version>${z-wf.version}</version>
+            </dependency>
             <!-- z-vector -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
@@ -1844,6 +1904,11 @@
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
+                <artifactId>z-boot-search-starter</artifactId>
+                <version>${z-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
                 <artifactId>z-boot-script-starter</artifactId>
                 <version>${z-boot.version}</version>
             </dependency>
@@ -1860,6 +1925,36 @@
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-boot-web-starter</artifactId>
+                <version>${z-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-boot-meta-starter</artifactId>
+                <version>${z-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-boot-observer-starter</artifactId>
+                <version>${z-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-boot-wf-starter</artifactId>
+                <version>${z-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-boot-etl-starter</artifactId>
+                <version>${z-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-boot-dms-starter</artifactId>
+                <version>${z-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-boot-mist-starter</artifactId>
                 <version>${z-boot.version}</version>
             </dependency>
             <!-- END z-boot-self -->
