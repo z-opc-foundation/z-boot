@@ -302,7 +302,7 @@ public class App { public static void main(String[] args) { SpringApplication.ru
 | 模块 | 说明 |
 |---|---|
 | `z-boot-base` | Log4j2 门面 + ApplicationModuleDescription 接口 |
-| `z-boot-web-starter` | Spring Web + Log4j2 + Knife4j OpenAPI 3 自动装配 |
+| `z-boot-web-starter` | Spring Web + Log4j2 + z-meta 自研 OpenAPI/UI 自动装配 |
 | `z-boot-datasource-starter` | Druid + MyBatis-Plus + mysql + 多数据源 |
 
 ### 唯一不聚合 L3 的集成 starter (1 个)
@@ -1040,7 +1040,7 @@ z-boot/
 ├── z-boot-parent/                   # 消费入口 parent（270 行）：继承地板 + import fleet + 23 条 z-boot-* 自家件 + Java 8 pluginManagement
 ├── z-boot-starter/                  # 基础 starter 聚合
 │   ├── z-boot-base                  # Log4j2 门面
-│   ├── z-boot-web-starter           # Web + Log4j2 + Knife4j
+│   ├── z-boot-web-starter           # Web + Log4j2 + z-meta 自研 OpenAPI
 │   └── z-boot-datasource-starter    # Druid + MyBatis-Plus + mysql
 └── z-boot-integration-starters/     # 集成 starter 聚合 (20 个 active <module>)
     ├── z-boot-cache-starter         # ← L3 聚合

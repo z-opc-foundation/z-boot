@@ -14,7 +14,7 @@
     <artifactId>z-boot-web-starter</artifactId>
     <version>1.2.2</version>
     <name>z-boot :: web-starter</name>
-    <description>z-boot Web starter — 装配 spring-boot-starter-web + log4j2 + knife4j OpenAPI 3 + actuator/micrometer 指标暴露。</description>
+    <description>z-boot Web starter — 装配 spring-boot-starter-web + log4j2 + z-meta 自研 OpenAPI 文档/UI + actuator/micrometer 指标暴露。</description>
     <licenses>
         <license>
             <name>MIT License</name>
@@ -132,12 +132,11 @@
              内化之后依赖图回到一条直线：jackson 规则在本模块内 → web → script/msg/schedule。
              ⇒ 原 z-boot-jackson-starter 模块整体删除（内容已在此处）。 -->
 
-        <!-- knife4j / springdoc 的版本由上面 import 的 z-boot-dependencies BOM 唯一供给
-             （${knife4j-openapi3.version}）。这里再写一份字面量，就会和 BOM 各说各话：
-             消费者按 BOM 编译、本 starter 按这一行装配。 -->
+        <!-- 自研 OpenAPI 文档与 Try it out UI：z-meta-openapi 自动装配（@Biz* 采集器 +
+             /api/meta/openapi.json + /api/meta/openapi-ui/**），不依赖 knife4j/springdoc。 -->
         <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-meta-openapi</artifactId>
         </dependency>
 
         <!-- 指标暴露口径 2026-10-14：全组织一次收口，装在这一层而不是让每个应用各装各的。

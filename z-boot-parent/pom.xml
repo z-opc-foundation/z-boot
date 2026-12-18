@@ -113,10 +113,6 @@
 <junit-jupiter.version>5.9.3</junit-jupiter.version>
 <jgit.version>5.13.4.202507202350-r</jgit.version>
 <groovy.version>3.0.9</groovy.version>
-<knife4j.version>3.0.3</knife4j.version>
-<knife4j-openapi3.version>4.5.0</knife4j-openapi3.version>
-<springdoc.version>2.6.0</springdoc.version>
-<swagger.v3.version>2.1.2</swagger.v3.version>
 <springfox-oas.version>3.0.0</springfox-oas.version>
 <springfox-swagger2.version>3.0.0</springfox-swagger2.version>
 <swagger.version>1.6.2</swagger.version>
@@ -496,16 +492,6 @@
     </dependency>
     
     <dependency>
-        <groupId>io.swagger</groupId>
-        <artifactId>swagger-annotations</artifactId>
-        <version>1.6.6</version>
-    </dependency>
-    <dependency>
-        <groupId>io.swagger</groupId>
-        <artifactId>swagger-models</artifactId>
-        <version>1.6.6</version>
-    </dependency>
-    <dependency>
         <groupId>io.github.classgraph</groupId>
         <artifactId>classgraph</artifactId>
         <version>4.8.149</version>
@@ -518,16 +504,6 @@
         <optional>true</optional>
     </dependency>
 
-    <dependency>
-        <groupId>org.springdoc</groupId>
-        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-        <version>${springdoc.version}</version>
-    </dependency>
-    <dependency>
-        <groupId>com.github.xiaoymin</groupId>
-        <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-        <version>${knife4j-openapi3.version}</version>
-    </dependency>
 
     <dependency>
         <groupId>org.codehaus.groovy</groupId>
