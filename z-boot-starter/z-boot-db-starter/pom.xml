@@ -50,6 +50,7 @@
         <z-util-jdbc.version>1.2.14</z-util-jdbc.version>
         <druid.version>1.2.23</druid.version>
         <mysql.version>8.4.0</mysql.version>
+        <z-db.version>1.0.0</z-db.version>
     </properties>
 
     <dependencyManagement>
@@ -109,6 +110,13 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-db-jdbc</artifactId>
+            <version>${z-db.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
