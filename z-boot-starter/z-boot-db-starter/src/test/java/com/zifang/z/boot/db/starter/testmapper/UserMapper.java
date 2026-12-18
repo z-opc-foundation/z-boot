@@ -16,6 +16,9 @@ public interface UserMapper {
     @Select("SELECT id, name, age FROM t_user WHERE age >= #{minAge} ORDER BY id")
     List<User> findByMinAge(@Param("minAge") int minAge);
 
+    @Select("SELECT id, name, age FROM t_user ORDER BY id")
+    List<User> findAll();
+
     @Select("SELECT COUNT(*) FROM t_user")
     long count();
 }

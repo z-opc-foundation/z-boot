@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper namespace="customNs">
+    <select id="listAll" resultType="com.zifang.z.boot.db.starter.testmapper.User">
+        SELECT id, name, age FROM t_user ORDER BY id
+    </select>
+</mapper>
