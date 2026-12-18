@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zifang.z.boot.db.starter.testmapper.UserXmlMapper">
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM t_user
+    </select>
+
+    <select id="findAll" resultType="com.zifang.z.boot.db.starter.testmapper.User">
+        SELECT id, name, age FROM t_user ORDER BY id
+    </select>
+
+    <select id="findByName" resultType="com.zifang.z.boot.db.starter.testmapper.User">
+        SELECT id, name, age FROM t_user WHERE name = #{name}
+    </select>
+
+</mapper>

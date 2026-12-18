@@ -20,6 +20,7 @@
     <modules>
         <module>z-boot-base</module>
         <module>z-boot-datasource-starter</module>
+        <module>z-boot-db-starter</module>
         <module>z-boot-web-starter</module>
     </modules>
 
