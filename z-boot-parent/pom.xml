@@ -314,7 +314,7 @@
         <!-- z-skill 0.2.5（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-skill.version>0.2.5</z-skill.version>
         <!-- z-util 1.2.12（接入面 pin，值与gen脚本 FAMILIES 同源） -->
-        <z-util.version>1.2.12</z-util.version>
+        <z-util.version>1.2.15</z-util.version>
         <!-- z-vector 1.0.5（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-vector.version>1.0.5</z-vector.version>
         <!-- z-dms 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
@@ -1731,7 +1731,7 @@
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-util-wf-kernel</artifactId>
+                <artifactId>z-util-flow</artifactId>
                 <version>${z-util.version}</version>
             </dependency>
             <dependency>
