@@ -313,16 +313,16 @@
         <z-script.version>1.0.3</z-script.version>
         <!-- z-skill 0.2.5（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-skill.version>0.2.5</z-skill.version>
-        <!-- z-util 1.2.12（接入面 pin，值与gen脚本 FAMILIES 同源） -->
-        <z-util.version>1.2.15</z-util.version>
+        <!-- z-util 1.2.16（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-util.version>1.2.16</z-util.version>
         <!-- z-vector 1.0.5（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-vector.version>1.0.5</z-vector.version>
         <!-- z-dms 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-dms.version>1.0.0</z-dms.version>
         <!-- z-etl 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-etl.version>1.0.0</z-etl.version>
-        <!-- z-meta 1.0.2（接入面 pin，值与gen脚本 FAMILIES 同源） -->
-        <z-meta.version>1.0.2</z-meta.version>
+        <!-- z-meta 1.0.3（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-meta.version>1.0.3</z-meta.version>
         <!-- z-observer 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-observer.version>1.0.0</z-observer.version>
         <!-- z-wf 2.0.1（接入面 pin，值与gen脚本 FAMILIES 同源） -->
