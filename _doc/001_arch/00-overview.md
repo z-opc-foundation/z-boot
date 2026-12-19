@@ -74,7 +74,7 @@ z-boot/
 
 - **`z-boot-base`** —— 只有一个接口 `com.zifang.z.boot.base.ApplicationModuleDescription`，定义 `getApplicationName()` 与 `getBasePackage()` 两个方法（应用标准名 / 当前模块根包路径）。
 - **`z-boot-web-starter`** —— 依赖 `spring-boot-starter-web` + `spring-boot-starter-log4j2` + `knife4j-openapi3-spring-boot-starter` + `spring-boot-starter-actuator` + `micrometer-registry-prometheus`；唯一有实质行为的类是 `com.zifang.boot.web.starter.GlobalJacksonConfig`，把 `Long` / `long[]` 序列化为字符串（JS Number 安全精度只有 2^53，19 位雪花 ID 会丢末位精度），并通过 `META-INF/spring.factories` 注册为自动装配。
-- **`z-boot-datasource-starter`** —— 依赖 `druid-spring-boot-starter` + `mybatis-plus-boot-starter` + `mysql-connector-j`；源码 5 个类：`ModuleDataSourceTemplate`（按模块路由数据源）、`IPageable` / `PageUtil`（分页协议）、`AuditDO` / `AuditMetaObjectHandler`（审计字段自动填充）。
+- **`z-boot-datasource-starter`** —— 依赖 `druid-spring-boot-starter` + `mybatis-plus-boot-starter` + `mysql-connector-j`；源码 5 个类：`ModuleDataSourceTemplate`（按模块路由数据源；支持 `z.base.db.<module>.jdbc-url` + 可选 `driver-class-name` 直配非 MySQL/测试库、`buildSqlSessionFactory(ds, typeAliasesPackage)` 重载、`buildTransactionManager(ds)` 事务管理器辅助）、`IPageable` / `PageUtil`（分页协议）、`AuditDO` / `AuditMetaObjectHandler`（审计字段自动填充）；`src/test` 有 `ModuleDataSourceTemplateTest` 5 例。
 
 ### 3.4 19 个集成 starter 的真实形态
 
