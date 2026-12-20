@@ -1,6 +1,7 @@
 package com.zifang.z.boot.datasource.starter;
 
 import com.alibaba.druid.pool.DruidDataSource;
+import com.zifang.util.core.lang.StringUtil;
 import com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -203,12 +204,12 @@ public class ModuleDataSourceTemplate {
         DbDialect d = dialect == null ? DbDialect.MYSQL : dialect;
         if (d == DbDialect.SQLITE) {
             String database = getOrDefaultString(binder, modulePrefix + ".database", defaultPrefix + ".database", "");
-            String trimmed = database == null ? "" : database.trim();
+            String trimmed = StringUtil.trimToEmpty(database);
             return trimmed.startsWith("jdbc:sqlite:") ? trimmed : "jdbc:sqlite:" + trimmed;
         }
         if (d == DbDialect.H2) {
             String database = getOrDefaultString(binder, modulePrefix + ".database", defaultPrefix + ".database", "");
-            String db = database == null ? "" : database.trim();
+            String db = StringUtil.trimToEmpty(database);
             String explicitHost = firstNonBlankString(binder, modulePrefix + ".host", defaultPrefix + ".host");
             if (explicitHost != null) {
                 Integer port = getOrDefault(binder, modulePrefix + ".port", defaultPrefix + ".port", d.defaultPort);
