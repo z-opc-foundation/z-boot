@@ -8,11 +8,87 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import javax.sql.DataSource;
+import java.util.Locale;
 
 public class ModuleDataSourceTemplate {
 
     /** 历史默认 typeAliasesPackage（z-ctc 遗留）；其它模块应使用带参重载传入自己的实体包。 */
     private static final String DEFAULT_TYPE_ALIASES_PACKAGE = "com.zifang.ctc.core.domain.entity";
+
+    /** 支持的数据库方言：按 host/port/database 拼 URL 时提供默认端口、默认驱动、默认保活校验语句。 */
+    protected enum DbDialect {
+        MYSQL("mysql", 3306, "com.mysql.cj.jdbc.Driver", "SELECT 1"),
+        MARIADB("mariadb", 3306, "org.mariadb.jdbc.Driver", "SELECT 1"),
+        POSTGRESQL("postgresql", 5432, "org.postgresql.Driver", "SELECT 1"),
+        SQLSERVER("sqlserver", 1433, "com.microsoft.sqlserver.jdbc.SQLServerDriver", "SELECT 1"),
+        ORACLE("oracle", 1521, "oracle.jdbc.OracleDriver", "SELECT 1 FROM DUAL"),
+        H2("h2", 9092, "org.h2.Driver", "SELECT 1"),
+        SQLITE("sqlite", 0, "org.sqlite.JDBC", "SELECT 1");
+
+        final String type;
+        final int defaultPort;
+        final String driverClass;
+        final String validationQuery;
+
+        DbDialect(String type, int defaultPort, String driverClass, String validationQuery) {
+            this.type = type;
+            this.defaultPort = defaultPort;
+            this.driverClass = driverClass;
+            this.validationQuery = validationQuery;
+        }
+
+        /** 解析 db-type 配置；不认识的方言直接拒绝（避免拼出错误的 URL 却静默生效）。 */
+        static DbDialect parse(String value) {
+            if (value == null || value.trim().isEmpty()) {
+                return null;
+            }
+            String v = value.trim().toLowerCase(Locale.ROOT);
+            if ("postgres".equals(v) || "pg".equals(v) || "postgresql".equals(v)) return POSTGRESQL;
+            if ("mssql".equals(v) || "sqlserver".equals(v) || "sql-server".equals(v)) return SQLSERVER;
+            if ("oracle".equals(v)) return ORACLE;
+            if ("mysql".equals(v)) return MYSQL;
+            if ("mariadb".equals(v)) return MARIADB;
+            if ("h2".equals(v)) return H2;
+            if ("sqlite".equals(v)) return SQLITE;
+            throw new IllegalStateException("不支持的数据库方言 db-type=" + value
+                    + "（支持：mysql / mariadb / postgresql / sqlserver / oracle / h2 / sqlite）");
+        }
+
+        /** 按 JDBC URL 前缀推断方言；认不出返回 null。 */
+        static DbDialect fromJdbcUrl(String url) {
+            if (url == null) {
+                return null;
+            }
+            String u = url.trim().toLowerCase(Locale.ROOT);
+            if (!u.startsWith("jdbc:")) {
+                return null;
+            }
+            if (u.startsWith("jdbc:mysql:")) return MYSQL;
+            if (u.startsWith("jdbc:mariadb:")) return MARIADB;
+            if (u.startsWith("jdbc:postgresql:")) return POSTGRESQL;
+            if (u.startsWith("jdbc:sqlserver:")) return SQLSERVER;
+            if (u.startsWith("jdbc:oracle:")) return ORACLE;
+            if (u.startsWith("jdbc:h2:")) return H2;
+            if (u.startsWith("jdbc:sqlite:")) return SQLITE;
+            return null;
+        }
+
+        /** 按驱动类名推断方言；认不出返回 null。 */
+        static DbDialect fromDriver(String driverClassName) {
+            if (driverClassName == null || driverClassName.trim().isEmpty()) {
+                return null;
+            }
+            String d = driverClassName.trim().toLowerCase(Locale.ROOT);
+            if (d.contains("mariadb")) return MARIADB;
+            if (d.contains("mysql")) return MYSQL;
+            if (d.contains("postgres")) return POSTGRESQL;
+            if (d.contains("sqlserver") || d.contains("mssql")) return SQLSERVER;
+            if (d.contains("oracle")) return ORACLE;
+            if (d.contains("sqlite")) return SQLITE;
+            if (d.contains("h2")) return H2;
+            return null;
+        }
+    }
 
     protected DataSource buildDataSource(org.springframework.core.env.Environment env, String module) {
         Binder binder = Binder.get(env);
@@ -24,42 +100,46 @@ public class ModuleDataSourceTemplate {
 
         DruidDataSource ds = new DruidDataSource();
 
+        // 显式方言（可选）：z.base.db.{module}.db-type -> z.base.db.default.db-type。
+        // 未配时按 jdbc-url / driver-class-name 推断，都推断不出缺省 MySQL（兼容既有纯 MySQL 登记）。
+        String dbTypeValue = getOrDefaultString(binder, modulePrefix + ".db-type", defaultPrefix + ".db-type", null);
+        DbDialect declaredDialect = DbDialect.parse(dbTypeValue);
+
         // ===== 直配 JDBC URL 分支（非 MySQL / 测试库 / 特殊驱动）=====
-        // 配了 z.base.db.{module}.jdbc-url（缺省回退 z.base.db.default.jdbc-url）就按原样使用，
-        // 不再拼 jdbc:mysql://host:port/database，也不默认塞 MySQL 驱动；
+        // 接受两种键名：jdbc-url（推荐）与 url（历史模块 / z-ctc 在用），均为 module 优先、default 回退。
+        // 配了就直接按原样使用，不再拼 jdbc:mysql://host:port/database，也不默认塞 MySQL 驱动；
         // 驱动类可选配 z.base.db.{module}.driver-class-name（同样回退 default），不配则由 JDBC/Druid 自行解析。
         // 连接池其余全部参数（池大小/保活/超时/removeAbandoned）与 MySQL 分支共用。
-        String jdbcUrl = getOrDefaultString(binder, modulePrefix + ".jdbc-url", defaultPrefix + ".jdbc-url", null);
-        if (jdbcUrl != null && !jdbcUrl.trim().isEmpty()) {
-            ds.setUrl(jdbcUrl.trim());
-            String driverClassName = getOrDefaultString(binder,
-                    modulePrefix + ".driver-class-name", defaultPrefix + ".driver-class-name", null);
-            if (driverClassName != null && !driverClassName.trim().isEmpty()) {
-                ds.setDriverClassName(driverClassName.trim());
+        String jdbcUrl = firstNonBlankString(binder,
+                modulePrefix + ".jdbc-url", modulePrefix + ".url",
+                defaultPrefix + ".jdbc-url", defaultPrefix + ".url");
+        String driverClassName = firstNonBlankString(binder,
+                modulePrefix + ".driver-class-name", defaultPrefix + ".driver-class-name");
+        DbDialect dialect;
+        if (jdbcUrl != null) {
+            ds.setUrl(jdbcUrl);
+            dialect = resolveDialect(declaredDialect, jdbcUrl, driverClassName);
+            // 驱动/URL 不配套必须在建池之前拦住：驱动不受理该 URL 时 driver.connect() 返回 null 不是抛异常，
+            // Druid 建连线程会在 rawConn is null 上无退避死循环（z-lc 实测 8 分钟 13 GB 日志）。
+            String mismatch = driverUrlMismatch(driverClassName, jdbcUrl);
+            if (mismatch != null) {
+                throw new IllegalStateException("数据源 " + modulePrefix + " 的驱动与 JDBC 串对不上：" + mismatch
+                        + "。请检查 " + modulePrefix + ".driver-class-name 与 " + modulePrefix + ".jdbc-url/url"
+                        + "（以及 z.base.db.default.* 回退项）。");
+            }
+            if (driverClassName != null) {
+                ds.setDriverClassName(driverClassName);
             }
         } else {
-            String host = getOrDefault(binder, modulePrefix + ".host", defaultPrefix + ".host", "localhost");
-            Integer port = getOrDefault(binder, modulePrefix + ".port", defaultPrefix + ".port", 3306);
-            String database = getOrDefault(binder, modulePrefix + ".database", defaultPrefix + ".database", "");
-
-            // ===== JDBC 超时上限（2026-10-22 · TASK-20261021-026）=====
-            // 现象（卡内铁证）：阿里云 RDS 抖动时，Druid 建连接线程卡在 Socket.connect 上，
-            //   健康端点日志出现 "DataSourceHealthIndicator took 952809ms to respond"（15.9 分钟）
-            //   ⇒ 探针被判死 ⇒ 容器被 liveness 重启。
-            // 根因：Connector/J 的 connectTimeout / socketTimeout **默认都是 0 = 无限等待**，
-            //   连接一旦半开/卡住，等待时间由 TCP 层决定（可达分钟级）。
-            // 修法：URL 显式带上毫秒级上限 —— 连不上 3s 内失败，连上但读不动 10s 内失败。
-            //   ⇒ 一次改动覆盖所有走本模板拼 URL 的模块（z-ops-admin / z-oss-api / z-config-web /
-            //      z-meta-* / z-script-web / z-surl-starter / z-llm-gateway-config /
-            //      z-schedule-spring-boot-starter / z-team-starter 的 dataSourceSubscribe+dataSourceProject …）。
-            // 可配置（缺省回退 z.base.db.default.*，再缺省 3000 / 10000）：
-            //   z.base.db.{module}.connect-timeout / z.base.db.{module}.socket-timeout
-            Integer connectTimeout = getOrDefault(binder, modulePrefix + ".connect-timeout", defaultPrefix + ".connect-timeout", 3000);
-            Integer socketTimeout = getOrDefault(binder, modulePrefix + ".socket-timeout", defaultPrefix + ".socket-timeout", 10000);
-
-            ds.setUrl(String.format("jdbc:mysql://%s:%d/%s?serverTimezone=UTC&useUnicode=true&characterEncoding=utf-8&connectTimeout=%d&socketTimeout=%d",
-                    host, port, database, connectTimeout, socketTimeout));
-            ds.setDriverClassName("com.mysql.cj.jdbc.Driver");
+            dialect = declaredDialect != null ? declaredDialect
+                    : (DbDialect.fromDriver(driverClassName) != null ? DbDialect.fromDriver(driverClassName) : DbDialect.MYSQL);
+            String url = buildDialectUrl(binder, modulePrefix, defaultPrefix, dialect);
+            ds.setUrl(url);
+            if (driverClassName != null) {
+                ds.setDriverClassName(driverClassName);
+            } else if (dialect != null) {
+                ds.setDriverClassName(dialect.driverClass);
+            }
         }
 
         ds.setUsername(username);
@@ -76,7 +156,14 @@ public class ModuleDataSourceTemplate {
         ds.setTimeBetweenEvictionRunsMillis(30000L);    // 30s 跑一次空闲连接扫描
         ds.setMinEvictableIdleTimeMillis(60000L);       // 空闲 > 60s 才视为可驱逐
         ds.setKeepAlive(true);                          // Druid 1.2+: 主动给 minIdle 连接发心跳
-        ds.setValidationQuery("SELECT 1");              // 保活/校验用 SQL
+        // 校验语句：显式配置优先（z.base.db.{module}.validation-query / default），否则按方言取默认
+        // （Oracle 需 FROM DUAL，其余 MySQL/MariaDB/PostgreSQL/SQL Server/H2/SQLite 均可用 SELECT 1）。
+        String validationQuery = firstNonBlankString(binder,
+                modulePrefix + ".validation-query", defaultPrefix + ".validation-query");
+        if (validationQuery == null) {
+            validationQuery = dialect != null ? dialect.validationQuery : "SELECT 1";
+        }
+        ds.setValidationQuery(validationQuery);
         ds.setValidationQueryTimeout(3000);             // 校验超时 3s
         ds.setTestOnBorrow(false);                      // 借出时不再做 SELECT 1 (依赖 testWhileIdle)
         ds.setTestOnReturn(false);
@@ -93,6 +180,107 @@ public class ModuleDataSourceTemplate {
                 defaultPrefix + ".remove-abandoned-timeout", 300));
 
         return ds;
+    }
+
+    /** 方言判定：显式 db-type > URL 前缀 > 驱动类名；都认不出返回 null（调用方按 MySQL 兼容口径）。 */
+    private DbDialect resolveDialect(DbDialect declared, String jdbcUrl, String driverClassName) {
+        if (declared != null) {
+            return declared;
+        }
+        DbDialect byUrl = DbDialect.fromJdbcUrl(jdbcUrl);
+        if (byUrl != null) {
+            return byUrl;
+        }
+        DbDialect byDriver = DbDialect.fromDriver(driverClassName);
+        if (byDriver != null) {
+            return byDriver;
+        }
+        return null;
+    }
+
+    /** 按方言用 host/port/database（+ connect/socket timeout）拼 JDBC URL。MySQL 分支与历史格式逐字一致。 */
+    private String buildDialectUrl(Binder binder, String modulePrefix, String defaultPrefix, DbDialect dialect) {
+        DbDialect d = dialect == null ? DbDialect.MYSQL : dialect;
+        if (d == DbDialect.SQLITE) {
+            String database = getOrDefaultString(binder, modulePrefix + ".database", defaultPrefix + ".database", "");
+            String trimmed = database == null ? "" : database.trim();
+            return trimmed.startsWith("jdbc:sqlite:") ? trimmed : "jdbc:sqlite:" + trimmed;
+        }
+        if (d == DbDialect.H2) {
+            String database = getOrDefaultString(binder, modulePrefix + ".database", defaultPrefix + ".database", "");
+            String db = database == null ? "" : database.trim();
+            String explicitHost = firstNonBlankString(binder, modulePrefix + ".host", defaultPrefix + ".host");
+            if (explicitHost != null) {
+                Integer port = getOrDefault(binder, modulePrefix + ".port", defaultPrefix + ".port", d.defaultPort);
+                return "jdbc:h2:tcp://" + explicitHost + ":" + port + "/" + db;
+            }
+            if (db.startsWith("mem:") || db.startsWith("file:") || db.startsWith("tcp:") || db.startsWith("~/")
+                    || db.startsWith("./") || db.startsWith("jdbc:h2:")) {
+                return db.startsWith("jdbc:h2:") ? db : "jdbc:h2:" + db;
+            }
+            return "jdbc:h2:file:" + db;
+        }
+        String host = getOrDefault(binder, modulePrefix + ".host", defaultPrefix + ".host", "localhost");
+        Integer port = getOrDefault(binder, modulePrefix + ".port", defaultPrefix + ".port", d.defaultPort);
+        String database = getOrDefault(binder, modulePrefix + ".database", defaultPrefix + ".database", "");
+        switch (d) {
+            case POSTGRESQL:
+                return String.format("jdbc:postgresql://%s:%d/%s", host, port, database);
+            case SQLSERVER:
+                return String.format("jdbc:sqlserver://%s:%d;databaseName=%s", host, port, database);
+            case ORACLE:
+                return String.format("jdbc:oracle:thin:@//%s:%d/%s", host, port, database);
+            case MARIADB:
+            case MYSQL:
+            default: {
+                // ===== JDBC 超时上限（2026-10-22 · TASK-20261021-026）=====
+                // 阿里云 RDS 抖动时 Connector/J 的 connectTimeout/socketTimeout 默认 0 = 无限等待，
+                // 建连线程卡在 Socket.connect 上 ⇒ 健康端点 15.9 分钟无响应 ⇒ 容器被 liveness 重启。
+                // URL 显式带上毫秒级上限（可配 z.base.db.{module}.connect-timeout / socket-timeout）。
+                Integer connectTimeout = getOrDefault(binder, modulePrefix + ".connect-timeout", defaultPrefix + ".connect-timeout", 3000);
+                Integer socketTimeout = getOrDefault(binder, modulePrefix + ".socket-timeout", defaultPrefix + ".socket-timeout", 10000);
+                String scheme = d == DbDialect.MARIADB ? "mariadb" : "mysql";
+                return String.format("jdbc:%s://%s:%d/%s?serverTimezone=UTC&useUnicode=true&characterEncoding=utf-8&connectTimeout=%d&socketTimeout=%d",
+                        scheme, host, port, database, connectTimeout, socketTimeout);
+            }
+        }
+    }
+
+    /**
+     * 驱动与 URL 配套性检查：只有两边都能识别且明显对不上才返回说明，其余返回 null（不拦）。
+     * 与 z-lc DataSourceConfigGuard 同口径（mariadb 驱动受理 jdbc:mysql:// 兼容档）。
+     */
+    static String driverUrlMismatch(String driverClassName, String jdbcUrl) {
+        if (driverClassName == null || jdbcUrl == null) {
+            return null;
+        }
+        DbDialect driverDialect = DbDialect.fromDriver(driverClassName);
+        DbDialect urlDialect = DbDialect.fromJdbcUrl(jdbcUrl);
+        if (driverDialect == null || urlDialect == null || driverDialect == urlDialect) {
+            return null;
+        }
+        if (driverDialect == DbDialect.MARIADB && urlDialect == DbDialect.MYSQL) {
+            return null;
+        }
+        return "驱动 " + driverClassName + " 属于 " + driverDialect.type + " 系列，而 URL 是 " + urlDialect.type
+                + " 系列（" + maskJdbcUrl(jdbcUrl) + "）";
+    }
+
+    /** 报错用的 URL 脱敏：去掉查询参数与 userinfo，避免把凭证抄进异常日志。 */
+    private static String maskJdbcUrl(String url) {
+        String u = url.trim();
+        int cut = u.length();
+        int q = u.indexOf('?');
+        if (q >= 0) cut = Math.min(cut, q);
+        int s = u.indexOf(';');
+        if (s >= 0) cut = Math.min(cut, s);
+        u = u.substring(0, cut);
+        int at = u.lastIndexOf('@');
+        int scheme = u.indexOf("://");
+        if (at >= 0 && scheme >= 0 && scheme < at) {
+            u = u.substring(0, scheme + 3) + u.substring(at + 1);
+        }
+        return u;
     }
 
     protected MybatisSqlSessionFactoryBean buildSqlSessionFactory(DataSource ds) throws Exception {
@@ -132,5 +320,16 @@ public class ModuleDataSourceTemplate {
     protected String getOrDefaultString(Binder binder, String moduleKey, String defaultKey, String defaultValue) {
         return binder.bind(moduleKey, String.class)
                 .orElseGet(() -> binder.bind(defaultKey, String.class).orElse(defaultValue));
+    }
+
+    /** 依次尝试多个 key，返回第一个非空白字符串（去首尾空白），都未配返回 null。 */
+    private static String firstNonBlankString(Binder binder, String... keys) {
+        for (String key : keys) {
+            String v = binder.bind(key, String.class).orElse(null);
+            if (v != null && !v.trim().isEmpty()) {
+                return v.trim();
+            }
+        }
+        return null;
     }
 }

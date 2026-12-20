@@ -156,4 +156,95 @@ class ModuleDataSourceTemplateTest {
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM t_tpl_tx", Integer.class));
         jdbc.execute("DROP TABLE IF EXISTS t_tpl_tx");
     }
+
+    @Test
+    void urlAliasKeyIsAcceptedSameAsJdbcUrl() throws Exception {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("z.base.db.legacy.url", H2_URL)
+                .withProperty("z.base.db.legacy.driver-class-name", "org.h2.Driver")
+                .withProperty("z.base.db.legacy.username", "sa")
+                .withProperty("z.base.db.legacy.initial-size", "1")
+                .withProperty("z.base.db.legacy.min-idle", "1");
+        DruidDataSource druid = (DruidDataSource) ds(env, "legacy");
+        assertEquals(H2_URL, druid.getUrl());
+        assertEquals("org.h2.Driver", druid.getDriverClassName());
+        try (Connection c = druid.getConnection(); Statement st = c.createStatement()) {
+            assertTrue(st.execute("SELECT 1"));
+        }
+    }
+
+    @Test
+    void postgresqlFromHostPortDatabaseWithoutJdbcUrl() {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("z.base.db.pg.db-type", "postgresql")
+                .withProperty("z.base.db.pg.host", "10.0.0.5")
+                .withProperty("z.base.db.pg.port", "5433")
+                .withProperty("z.base.db.pg.database", "biz")
+                .withProperty("z.base.db.pg.username", "u")
+                .withProperty("z.base.db.pg.initial-size", "1")
+                .withProperty("z.base.db.pg.max-active", "2");
+        DruidDataSource druid = (DruidDataSource) ds(env, "pg");
+        assertEquals("jdbc:postgresql://10.0.0.5:5433/biz", druid.getUrl());
+        assertEquals("org.postgresql.Driver", druid.getDriverClassName());
+        assertEquals("SELECT 1", druid.getValidationQuery());
+    }
+
+    @Test
+    void oracleDialectUsesFromDualValidationQueryAndOverridesHonored() {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("z.base.db.ora.db-type", "oracle")
+                .withProperty("z.base.db.ora.host", "10.0.0.6")
+                .withProperty("z.base.db.ora.database", "ORCL")
+                .withProperty("z.base.db.ora.initial-size", "1")
+                .withProperty("z.base.db.ora.max-active", "2");
+        DruidDataSource ora = (DruidDataSource) ds(env, "ora");
+        assertEquals("jdbc:oracle:thin:@//10.0.0.6:1521/ORCL", ora.getUrl());
+        assertEquals("oracle.jdbc.OracleDriver", ora.getDriverClassName());
+        assertEquals("SELECT 1 FROM DUAL", ora.getValidationQuery());
+
+        MockEnvironment custom = new MockEnvironment()
+                .withProperty("z.base.db.ora2.db-type", "oracle")
+                .withProperty("z.base.db.ora2.host", "10.0.0.6")
+                .withProperty("z.base.db.ora2.database", "ORCL")
+                .withProperty("z.base.db.ora2.validation-query", "SELECT 1 FROM dual")
+                .withProperty("z.base.db.ora2.initial-size", "1");
+        assertEquals("SELECT 1 FROM dual", ((DruidDataSource) ds(custom, "ora2")).getValidationQuery());
+    }
+
+    @Test
+    void dialectInferredFromJdbcUrlAndValidationQueryFollows() {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("z.base.db.pg2.jdbc-url", "jdbc:postgresql://10.0.0.5:5432/demo")
+                .withProperty("z.base.db.pg2.initial-size", "1")
+                .withProperty("z.base.db.pg2.max-active", "2");
+        DruidDataSource druid = (DruidDataSource) ds(env, "pg2");
+        assertEquals("jdbc:postgresql://10.0.0.5:5432/demo", druid.getUrl());
+        assertEquals("SELECT 1", druid.getValidationQuery());
+    }
+
+    @Test
+    void driverUrlMismatchFailsFastBeforePoolCreation() {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("z.base.db.bad.jdbc-url", "jdbc:mysql://h:3306/db")
+                .withProperty("z.base.db.bad.driver-class-name", "org.h2.Driver")
+                .withProperty("z.base.db.bad.initial-size", "1");
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> ds(env, "bad"));
+        assertTrue(ex.getMessage().contains("驱动与 JDBC 串对不上"), ex.getMessage());
+        assertTrue(!ex.getMessage().contains("3306/db?") || ex.getMessage().contains("h:3306/db"), ex.getMessage());
+    }
+
+    @Test
+    void mariadbDriverAcceptsMysqlUrlAndUnknownDbTypeRejected() {
+        MockEnvironment ok = new MockEnvironment()
+                .withProperty("z.base.db.m.jdbc-url", "jdbc:mysql://h:3306/db")
+                .withProperty("z.base.db.m.driver-class-name", "org.mariadb.jdbc.Driver")
+                .withProperty("z.base.db.m.initial-size", "1")
+                .withProperty("z.base.db.m.max-active", "2");
+        assertEquals("org.mariadb.jdbc.Driver", ((DruidDataSource) ds(ok, "m")).getDriverClassName());
+
+        MockEnvironment bad = new MockEnvironment()
+                .withProperty("z.base.db.x.db-type", "nope")
+                .withProperty("z.base.db.x.host", "h");
+        assertThrows(IllegalStateException.class, () -> ds(bad, "x"));
+    }
 }
