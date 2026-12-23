@@ -1631,7 +1631,7 @@ curl -u "$CENTRAL_USERNAME:$CENTRAL_TOKEN" \
     `_doc/` 根散件（R2）、非编号表目录（R3）、空桶（R4）、README 断链（R5）、脚本仓根定位（R6）、
     运行态件与 `.cache` 忽略（R7）。`python3 _doc/003_script/doc_audit.py` 有违规则退出 1；
     `--against <ref>` 拿历史树喂它（新判据上线前必须先证明它会红）。依据是
-    [`002_项目文档收口规范`](../z-opc-foundation-lead/008_组织规范/002_项目文档收口规范.md)。
+    [`002_项目文档收口规范`](https://github.com/z-opc-foundation/z-opc-foundation-lead/blob/main/008_组织规范/002_项目文档收口规范.md)。
   - [`depth_check.py`](_doc/003_script/depth_check.py) — R6 的补尺：查**按目录深度上溯仓根**的写法
     （`ZBOT = os.path.join(HERE, os.pardir, …)`、`cd "$SCRIPT_DIR/../.."`）与源码/配置里悬空的
     `_doc/...` 字面量。搬桶改的是"层数"，这类断链 R6 看不见（2026-09-30 靠它查出 z-bot 48 个驱动）。
