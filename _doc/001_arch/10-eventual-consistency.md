@@ -119,4 +119,4 @@ public class OrderReconcileHandler extends ReconcileJobHandler {
 | @ZmqListener 幂等包装 + 配置项 | z-mq z-mq-spring-boot-starter | ✅ 已落地（含测试） |
 | ReconcileJobHandler 模板 | z-schedule z-schedule-core | ✅ 已落地（含测试） |
 | 本地消息表 | 各业务仓 | 口径见 §4，无新组件 |
-| z-boot-parent pin（z-mq 1.3.3 / z-schedule 1.0.7+） | z-boot | 发版时随火车抬版 |
+| z-boot-parent pin（z-mq 1.3.4 / z-schedule 1.0.8） | z-boot | 已同步抬号（不发 Central，内部 Nexus + 本地 m2） |

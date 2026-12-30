@@ -295,8 +295,8 @@
         <z-mcp.version>1.1.1</z-mcp.version>
         <!-- z-mist 1.0.5（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-mist.version>1.0.5</z-mist.version>
-        <!-- z-mq 1.3.3（接入面 pin，值与gen脚本 FAMILIES 同源） -->
-        <z-mq.version>1.3.3</z-mq.version>
+        <!-- z-mq 1.3.4（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-mq.version>1.3.4</z-mq.version>
         <!-- z-msg 1.2.4（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-msg.version>1.2.4</z-msg.version>
         <!-- z-oss 1.0.6（接入面 pin，值与gen脚本 FAMILIES 同源） -->
@@ -305,8 +305,8 @@
         <z-qa.version>1.1.1</z-qa.version>
         <!-- z-rpc 1.0.4（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-rpc.version>1.0.4</z-rpc.version>
-        <!-- z-schedule 1.0.7（接入面 pin，值与gen脚本 FAMILIES 同源） -->
-        <z-schedule.version>1.0.7</z-schedule.version>
+        <!-- z-schedule 1.0.8（接入面 pin，值与gen脚本 FAMILIES 同源） -->
+        <z-schedule.version>1.0.8</z-schedule.version>
         <!-- z-search 1.0.0（接入面 pin，值与gen脚本 FAMILIES 同源） -->
         <z-search.version>1.0.0</z-search.version>
         <!-- z-script 1.0.3（接入面 pin，值与gen脚本 FAMILIES 同源） -->
