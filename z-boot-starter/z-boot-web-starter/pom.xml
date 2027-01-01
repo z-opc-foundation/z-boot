@@ -139,6 +139,13 @@
             <artifactId>z-meta-openapi</artifactId>
         </dependency>
 
+        <!-- 核心契约原语（Result / StatusCode / BaseException / trace）的唯一来源；
+             版本由 z-boot-parent 的 z-util.version 统一供给。 -->
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-util-core</artifactId>
+        </dependency>
+
         <!-- 指标暴露口径 2026-10-14：全组织一次收口，装在这一层而不是让每个应用各装各的。
              版本**刻意不写**——actuator 与 micrometer 都由上面 import 的 z-boot-parent
              （进而 spring-boot-dependencies 3.3.13）唯一下发（micrometer 1.13.15）。

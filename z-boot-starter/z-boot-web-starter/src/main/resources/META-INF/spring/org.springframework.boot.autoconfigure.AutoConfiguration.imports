@@ -1,2 +1,3 @@
 com.zifang.boot.web.starter.GlobalJacksonConfig
 com.zifang.boot.web.starter.metrics.MetricsCommonTagsAutoConfiguration
+com.zifang.boot.web.starter.contract.ContractAutoConfiguration

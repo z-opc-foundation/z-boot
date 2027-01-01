@@ -75,3 +75,22 @@ curl -s localhost:<port>/actuator/prometheus | head  # 抓取面 + 公共标签
 | `MetricsCommonTagsTest` | 每条指标都带 `app`/`instance`/`env`；抓取文本里也有这三个标签 |
 | `DefaultExposureBoundaryTest` | 应用没表态时的暴露基线 = health/info/metrics/prometheus；beans/env 仍 404 |
 | `AppDeclaredExposureWinsTest` | 应用表态了 `management.endpoints.web.exposure.include` 时，starter 不改写它 |
+| `ContractAdapterTest` | TraceIdFilter 新建 32hex/续接 W3C traceparent/X-Trace-Id/请求结束清理上下文；ContractExceptions 错误码→HTTP 映射；自动装配默认只装 TraceIdFilter、异常处理器按需开启、应用已有 traceIdFilter 时退让 |
+
+## 7. 核心契约适配（TraceId / 统一错误映射）
+
+装配入口：`com.zifang.boot.web.starter.contract.ContractAutoConfiguration`
+（已登记在 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`）。
+
+| 件 | 默认 | 说明 |
+|---|---|---|
+| `TraceIdFilter`（bean `zBootTraceIdFilter`） | 开启 | 最高优先级；优先续接 W3C `traceparent`，其次合法 `X-Trace-Id`（≤64 安全字符），否则新建；上下文落 `TraceContextHolder`（ThreadLocal + MDC），响应写回 `X-Trace-Id`/`traceparent`，finally 清理。应用已有名为 `traceIdFilter` 的 bean（如 z-webide 自有过滤器）时不重复装配 |
+| `ContractExceptionHandler`（bean `zBootContractExceptionHandler`） | **关闭** | 配置 `z.boot.web.contract.exception-handler.enabled=true` 开启；fleet 多仓已有自己的 `@RestControllerAdvice`，默认开启会压过既有细粒度映射 |
+| `ContractExceptions` | 工具类 | 自有 advice 可直接调用：`BaseException` 取业务码并按 4xx/5xx 语义映射（600/601/602→400，510→500，非 HTTP 业务码→500），`IllegalArgumentException`→400，其他→500 且不泄漏内部细节 |
+
+整体开关：`z.boot.web.contract.enabled=false` 可关闭 TraceIdFilter 装配。
+
+版本口径：本模块编译目标是 z-boot-parent 当前下发的 `z-util-core:1.2.16`
+（`TraceContextHolder`/`TraceIds`/`BaseException`/`Result` 在该版本已存在）；
+1.2.16 的 traceId 生成器宽度不足 32 hex，`TraceIdFilter` 在新建上下文时强制归一为
+W3C 要求的 32 hex traceId / 16 hex spanId，运行期升级到 1.2.23 无需改动。
