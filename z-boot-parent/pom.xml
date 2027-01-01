@@ -490,6 +490,18 @@
         <artifactId>accessors-smart</artifactId>
         <version>${json-smart.version}</version>
     </dependency>
+    <!-- 1.2.6 已发布中央件含这两格，且 z-ctc:1.0.8 父 pom 对 swagger-annotations 无版本声明；
+         df80635 删掉后会让 z-ctc-sso 的有效模型无效（传递依赖全丢）。保留以兼容已发布消费者。 -->
+    <dependency>
+        <groupId>io.swagger</groupId>
+        <artifactId>swagger-annotations</artifactId>
+        <version>1.6.6</version>
+    </dependency>
+    <dependency>
+        <groupId>io.swagger</groupId>
+        <artifactId>swagger-models</artifactId>
+        <version>1.6.6</version>
+    </dependency>
     
     <dependency>
         <groupId>io.github.classgraph</groupId>
