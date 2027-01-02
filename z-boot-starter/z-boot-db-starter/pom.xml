@@ -13,7 +13,7 @@
     <artifactId>z-boot-db-starter</artifactId>
     <version>1.2.2</version>
     <name>z-boot :: db-starter</name>
-    <description>z-boot 自研数据库框架 starter — 装配 z-util-jdbc（对标 MyBatis）的 Configuration / SqlSessionFactory / Mapper 扫描 / Spring 事务。</description>
+    <description>z-boot 自研数据库框架 starter — 装配 z-util-db（对标 MyBatis）的 Configuration / SqlSessionFactory / Mapper 扫描 / Spring 事务。</description>
     <licenses>
         <license>
             <name>MIT License</name>
@@ -47,7 +47,7 @@
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <z-util-jdbc.version>1.2.14</z-util-jdbc.version>
+        <z-util-db.version>1.2.23</z-util-db.version>
         <druid.version>1.2.23</druid.version>
         <mysql.version>8.4.0</mysql.version>
         <z-db.version>1.0.0</z-db.version>
@@ -69,8 +69,8 @@
     <dependencies>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-util-jdbc</artifactId>
-            <version>${z-util-jdbc.version}</version>
+            <artifactId>z-util-db</artifactId>
+            <version>${z-util-db.version}</version>
         </dependency>
 
         <dependency>

@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** z-boot-db-starter（Druid + z-util-jdbc + Spring 事务）全套跑在 z-db JDBC 驱动之上。 */
+/** z-boot-db-starter（Druid + z-util-db + Spring 事务）全套跑在 z-db JDBC 驱动之上。 */
 class ZDbStarterWithZDbTest {
 
     @TempDir

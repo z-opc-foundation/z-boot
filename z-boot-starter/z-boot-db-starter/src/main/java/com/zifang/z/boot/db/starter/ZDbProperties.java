@@ -3,7 +3,7 @@ package com.zifang.z.boot.db.starter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * z-util-jdbc 自研数据库 starter 配置（前缀 z.db）。
+ * z-util-db 自研数据库 starter 配置（前缀 z.db）。
  * 数据源连接信息沿用 z.base.db.{module}.* → z.base.db.default.* 回退约定。
  */
 @ConfigurationProperties(prefix = "z.db")

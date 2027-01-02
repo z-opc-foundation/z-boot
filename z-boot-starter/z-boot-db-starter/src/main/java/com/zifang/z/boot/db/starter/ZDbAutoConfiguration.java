@@ -28,7 +28,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * z-util-jdbc 自研数据库框架自动装配：
+ * z-util-db 自研数据库框架自动装配：
  * DataSource（z.base.db.* 约定）→ Configuration（Mapper XML / 接口 / 拦截器）→
  * SqlSessionFactory → SqlSessionTemplate + 声明式事务管理器。
  */
